@@ -502,7 +502,11 @@ static uint32_t get_audio_output_sample_rate(uint32_t input_sample_rate_hz) {
 
 static bool ensure_audio_output_ready(uint32_t sample_rate_hz) {
   auto &hw = hal::get();
-  if (!hw.initialize_sound(sample_rate_hz)) {
+  // playback only: the app never records
+  auto audio_config = hal::default_audio_config();
+  audio_config.sample_rate = sample_rate_hz;
+  audio_config.recording_enabled = false;
+  if (!hw.initialize_audio(audio_config)) {
     logger.error("Could not initialize BSP audio output");
     return false;
   }
