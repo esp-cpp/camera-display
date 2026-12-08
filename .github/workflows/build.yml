@@ -1,6 +1,10 @@
 name: Build
 
-on: [pull_request]
+on:
+  pull_request:
+  # main records its sizes (record: below), which pull requests use as their base
+  push:
+    branches: [main]
 
 env:
   APP_NAME: 'Camera Display'
@@ -26,6 +30,7 @@ jobs:
         esp_idf_version: ${{ env.IDF_VERSION }}
         target: ${{ env.IDF_TARGET }}
         path: '.'
+        command: 'idf.py build && idf.py size --format json2 --output-file build/idf_size.json'
 
     - name: Determine Size Delta
       # informational, not a gate: the base it compares against may not build
@@ -39,3 +44,5 @@ jobs:
         idf_version: ${{ env.IDF_VERSION }}
         idf_component_manager: ${{ env.IDF_COMPONENT_MANAGER }}
         flash_total_override: ${{ env.FLASH_TOTAL_OVERRIDE }}
+        head_size_json: build/idf_size.json
+        record: ${{ github.event_name == 'push' }}

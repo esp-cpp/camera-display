@@ -50,7 +50,10 @@ jobs:
         esp_idf_version: ${{ env.IDF_VERSION }}
         target: ${{ matrix.build.target }}
         path: '.'
-        command: ${{ matrix.build.command }}
+        command: |
+          set -e
+          ${{ matrix.build.command }}
+          idf.py size --format json2 --output-file build/idf_size.json
 
     - name: Upload Build Outputs
       uses: actions/upload-artifact@v7
@@ -83,17 +86,21 @@ jobs:
       # informational, not a gate: the base it compares against may not build
       # with this workflow's ESP-IDF (e.g. right after an ESP-IDF upgrade)
       continue-on-error: true
-      # only run this on the esp-box build and if the release is published
+      # only run this on the esp-box build and if the release is published; its
+      # own app_name, since pull requests report a different configuration
       if: ${{ github.event.release && github.event.action == 'published' && matrix.build.name == 'esp-box' }}
       uses: esp-cpp/esp-idf-size-delta@v1
       with:
-        app_name: ${{ env.APP_NAME }}
+        app_name: '${{ env.APP_NAME }} (esp-box)'
         app_path: "."
         idf_target: ${{ matrix.build.target }}
         idf_version: ${{ env.IDF_VERSION }}
         idf_component_manager: ${{ env.IDF_COMPONENT_MANAGER }}
         flash_total_override: ${{ env.FLASH_TOTAL_OVERRIDE }}
         post_comment: 'false'
+        head_size_json: build/idf_size.json
+        build_command: ${{ matrix.build.command }}
+        record: true
 
   package:
     name: Package the binaries into an executables for Windows, MacOS, and Linux (Ubuntu)
