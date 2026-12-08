@@ -80,6 +80,9 @@ jobs:
         files: ${{ env.artifact_path }}
 
     - name: Determine Size Delta
+      # informational, not a gate: the base it compares against may not build
+      # with this workflow's ESP-IDF (e.g. right after an ESP-IDF upgrade)
+      continue-on-error: true
       # only run this on the esp-box build and if the release is published
       if: ${{ github.event.release && github.event.action == 'published' && matrix.build.name == 'esp-box' }}
       uses: esp-cpp/esp-idf-size-delta@v1

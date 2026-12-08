@@ -28,6 +28,9 @@ jobs:
         path: '.'
 
     - name: Determine Size Delta
+      # informational, not a gate: the base it compares against may not build
+      # with this workflow's ESP-IDF (e.g. right after an ESP-IDF upgrade)
+      continue-on-error: true
       uses: esp-cpp/esp-idf-size-delta@v1
       with:
         app_name: ${{ env.APP_NAME }}
